@@ -184,7 +184,7 @@ class Fluent(Generic[T]):
             raise IndexError("Empty iterator")
         return default
 
-    def last(self, default: Any = Empty()) -> T:
+    def last(self, default: Any=Empty()) ->T:
         """Return the last item of the iterble. Raise IndexError if empty or default if provided.
 
         >>> flu([0, 1, 2, 3]).last()
@@ -192,12 +192,20 @@ class Fluent(Generic[T]):
         >>> flu([]).last(default='some_default')
         'some_default'
         """
-        x: Union[Empty, T] = default
-        for x in self:
-            pass
-        if isinstance(x, Empty):
-            raise IndexError("Empty iterator")
-        return x
+        last_item = default
+        is_empty = True
+    
+        for item in self:
+            last_item = item
+            is_empty = False
+        
+        if is_empty:
+            if isinstance(default, Empty):
+                raise IndexError("last() of empty sequence with default argument not provided")
+            else:
+                return default
+        
+        return last_item
 
     def head(self, n: int = 10, container_type: CallableTakesIterable[T] = list) -> Collection[T]:
         """Returns up to the first *n* elements from the iterable.
