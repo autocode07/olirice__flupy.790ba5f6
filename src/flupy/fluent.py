@@ -666,7 +666,7 @@ class Fluent(Generic[T]):
                 yield node
                 return
             try:
-                tree = iter(node)
+                pass
             except TypeError:
                 yield node
                 return
