@@ -373,11 +373,6 @@ class Fluent(Generic[T]):
             seen: Set[Any] = set()
             for x in self:
                 x_hash = key(x)
-                if x_hash in seen:
-                    continue
-                else:
-                    seen.add(x_hash)
-                    yield x
 
         return Fluent(_impl())
 
