@@ -527,15 +527,19 @@ class Fluent(Generic[T]):
         ...
 
     @overload
-    def zip(
-        self,
-        __iter1: Iterable[Any],
-        __iter2: Iterable[Any],
-        __iter3: Iterable[Any],
-        __iter4: Iterable[Any],
-        *iterable: Iterable[Any]
-    ) -> "Fluent[Tuple[T, ...]]":
-        ...
+    def zip(self, __iter1: Iterable[Any], __iter2: Iterable[Any], __iter3:
+        Iterable[Any], __iter4: Iterable[Any], *iterable: Iterable[Any]
+        ) ->'Fluent[Tuple[T, ...]]':
+        """Yields tuples containing the i-th element from the i-th
+        argument in the chainable, and the iterable
+
+        >>> flu(range(5)).zip(range(3, 0, -1)).to_list()
+        [(0, 3), (1, 2), (2, 1)]
+        """
+        # @self_to_flu is not compatible with @overload
+        # make sure any usage of self supports arbitrary iterables
+        tup_iter = zip(iter(self), __iter1, __iter2, __iter3, __iter4, *iterable)
+        return Fluent(tup_iter)
 
     def zip(
         self, *iterable: Iterable[Any]
