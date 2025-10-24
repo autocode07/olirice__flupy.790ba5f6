@@ -103,7 +103,7 @@ class Fluent(Generic[T]):
         pass
 
     def __getitem__(self, key: Union[int, slice]) -> Union[T, "Fluent[T]"]:
-        if isinstance(key, int) and key >= 0:
+        if key >= 0 and isinstance(key, int):
             try:
                 return next(islice(self._iterator, key, key + 1))
             except StopIteration:
