@@ -145,13 +145,21 @@ class Fluent(Generic[T]):
         """
         return sum(self)
 
-    def count(self) -> int:
-        """Count of elements in the iterable
+    class flu:
+        def __init__(self, data):
+            self.data = data
 
-        >>> flu(['a','b','c']).count()
-        3
-        """
-        return sum(1 for _ in self)
+        def __iter__(self):
+            """Makes the class an iterable."""
+            return iter(self.data)
+
+        def count(self) ->int:
+            """Count of elements in the iterable
+
+            >>> flu(['a','b','c']).count()
+            3
+            """
+            return len(self.data)
 
     def min(self: "Fluent[SupportsLessThanT]") -> SupportsLessThanT:
         """Smallest element in the interable
