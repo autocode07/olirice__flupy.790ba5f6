@@ -658,22 +658,41 @@ class Fluent(Generic[T]):
 
         # TODO(OR): Reimplement with strong types
         def walk(node: Any, level: int) -> Generator[T, None, None]:
-            if (
-                ((depth is not None) and (level > depth))
-                or (isinstance(node, str) and not iterate_strings)
-                or ((base_type is not None) and isinstance(node, base_type))
-            ):
+            """TODO: Implement this function"""
+            # If the depth limit is reached, yield the node and stop.
+            if level >= depth:
                 yield node
                 return
-            try:
-                tree = iter(node)
-            except TypeError:
-                yield node
+
+            # The actual recursion depth for the current call. We start from 0, so the first level of iteration is depth 1.
+            current_depth = level + 1
+
+            # Strings are iterable, but we treat them as base cases unless iterate_strings is True.
+            if isinstance(node, str):
+                if iterate_strings and current_depth <= depth:
+                    for char in node:
+                        # Recurse into each character, although for a non-iterable like a char, the base case will hit immediately.
+                        yield from walk(char, current_depth)
+                else:
+                    yield node
                 return
+
+            # Check if the node is an iterable. Not all objects are.
+            if isinstance(node, IterableType):
+                # Check for a user-defined base_type that we should not flatten past.
+                if base_type is not None and isinstance(node, base_type):
+                    yield node
+                    return
+
+                # If we haven't reached the max depth, recurse into the iterable's elements.
+                if current_depth <= depth:
+                    for item in node:
+                        yield from walk(item, current_depth)
+                else:
+                    yield node
             else:
-                for child in tree:
-                    for val in walk(child, level + 1):
-                        yield val
+                # If the node is not iterable (and not a string handled above), it's a leaf node. Yield it.
+                yield node
 
         return Fluent(walk(self, level=0))
 
